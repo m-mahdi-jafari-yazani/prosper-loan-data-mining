@@ -1,0 +1,10 @@
+# Python
+.venv/
+__pycache__/
+.ipynb_checkpoints/
+
+# Dataset
+data/
+
+# macOS
+.DS_Store
