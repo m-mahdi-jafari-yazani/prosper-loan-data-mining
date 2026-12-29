@@ -5,7 +5,7 @@ import sys
 
 from scripts.setup_environment import ROOT, VENV_PYTHON, setup_environment
 
-SCRIPTS = ["download_data.py"]
+SCRIPTS = ["download_data.py", "build_dataset.py"]
 
 
 def main():
