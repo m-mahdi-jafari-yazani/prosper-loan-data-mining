@@ -12,7 +12,7 @@ python3.12 run.py
 
 On Windows, use `py -3.12 run.py`.
 
-It creates the virtual environment, installs the dependencies, and downloads the dataset to `data/raw/`.
+It creates the virtual environment, installs the dependencies, downloads the raw dataset to `data/raw/`, and builds the final dataset in `data/processed/`.
 
 ## Authors
 
