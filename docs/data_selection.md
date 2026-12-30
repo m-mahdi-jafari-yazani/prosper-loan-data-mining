@@ -50,12 +50,12 @@ Percentages and correlations are computed on the 10,074 selected loans.
 | `Term` | Keep | Basic loan feature |
 | `LoanStatus` | Keep | Converted to `IsDefault`, the classification target |
 | `ClosedDate` | Drop | Leakage: known only after the loan ends |
-| `BorrowerAPR` | Drop | Leakage: correlation of 0.98 with `BorrowerRate` |
-| `BorrowerRate` | Keep | Regression target |
-| `LenderYield` | Drop | Leakage: correlation of 1.00 with `BorrowerRate` |
-| `EstimatedEffectiveYield` | Drop | Leakage: calculated from the borrower rate |
-| `EstimatedLoss` | Drop | Leakage: correlation of 0.85 with `BorrowerRate` |
-| `EstimatedReturn` | Drop | Leakage: calculated from the two estimates above |
+| `BorrowerAPR` | Drop | Redundant: correlation of 0.98 with `BorrowerRate` |
+| `BorrowerRate` | Keep | Basic loan feature |
+| `LenderYield` | Drop | Redundant: correlation of 1.00 with `BorrowerRate` |
+| `EstimatedEffectiveYield` | Drop | Redundant: calculated from the borrower rate |
+| `EstimatedLoss` | Drop | Redundant: correlation of 0.85 with `BorrowerRate` |
+| `EstimatedReturn` | Drop | Redundant: calculated from the two estimates above |
 | `ProsperRating (numeric)` | Keep | Overall risk level of the loan |
 | `ProsperRating (Alpha)` | Drop | Redundant: same as `ProsperRating (numeric)` |
 | `ProsperScore` | Keep | Risk score based on Prosper data |
@@ -110,7 +110,7 @@ Percentages and correlations are computed on the 10,074 selected loans.
 | `LoanOriginationDate` | Drop | Date; only used to select rows |
 | `LoanOriginationQuarter` | Drop | Date |
 | `MemberKey` | Drop | Identifier |
-| `MonthlyLoanPayment` | Drop | Leakage: calculated from the amount, term, and rate |
+| `MonthlyLoanPayment` | Drop | Redundant: calculated from the amount, term, and rate |
 | `LP_CustomerPayments` | Drop | Leakage: known only after the loan is issued |
 | `LP_CustomerPrincipalPayments` | Drop | Leakage: known only after the loan is issued |
 | `LP_InterestandFees` | Drop | Leakage: known only after the loan is issued |

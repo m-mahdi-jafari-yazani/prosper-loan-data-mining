@@ -5,7 +5,6 @@ This file describes the final dataset used in the analysis. It is built by `scri
 - **File:** `data/processed/prosper_loans.csv`
 - **Size:** 10,074 rows and 26 columns
 - **Unit of observation:** one finished Prosper loan
-- **Targets:** `IsDefault` for classification and `BorrowerRate` for regression
 
 ## Columns
 
@@ -35,8 +34,8 @@ This file describes the final dataset used in the analysis. It is built by `scri
 | `BankcardUtilization` | Share of available revolving credit in use | Numeric | 0.00 |
 | `AvailableBankcardCredit` | Total available bank card credit, in USD | Numeric | 0.00 |
 | `TotalProsperLoans` | Number of earlier Prosper loans | Numeric | 0.00 |
-| `BorrowerRate` | Interest rate paid by the borrower, excluding fees (regression target) | Numeric | 0.00 |
-| `IsDefault` | 1 if the loan was charged off or defaulted, 0 if it was repaid (classification target) | Binary | 0.00 |
+| `BorrowerRate` | Interest rate paid by the borrower, excluding fees | Numeric | 0.00 |
+| `IsDefault` | 1 if the loan was charged off or defaulted, 0 if it was repaid | Binary | 0.00 |
 
 ## Changes From the Raw Data
 
