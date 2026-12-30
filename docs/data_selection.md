@@ -1,8 +1,8 @@
 # Data Selection
 
-This file explains how the final dataset was selected from the raw data and why. The rules are applied by `scripts/build_dataset.py`. Column meanings are in `raw_data_dictionary.md`.
+This file explains which rows and columns were selected from the raw data and why. The rules are applied by `scripts/build_dataset.py`, which does not change any values. Column meanings are in `raw_data_dictionary.md`.
 
-**Result:** 10,074 loans and 26 columns, saved to `data/processed/prosper_loans.csv`.
+**Result:** 10,074 loans and 27 columns, saved to `data/interim/selected_loans.csv`.
 
 ## Row Selection
 
@@ -29,10 +29,10 @@ This file explains how the final dataset was selected from the raw data and why.
 
 ## Column Selection
 
-Of the 81 raw columns, 26 are kept and 55 are dropped. A column is dropped if it is:
+Of the 81 raw columns, 27 are kept and 54 are dropped. A column is dropped if it is:
 
 - **Identifier:** it only names a record.
-- **Leakage:** it is only known after the loan is issued, or it reveals a target.
+- **Leakage:** it is only known after the loan is issued.
 - **Low variation:** more than 90% of its values are the same.
 - **Mostly missing:** more than half of its values are missing.
 - **Redundant:** another column gives the same or very similar information.
@@ -45,10 +45,10 @@ Percentages and correlations are computed on the 10,074 selected loans.
 | ------ | -------- | ------ |
 | `ListingKey` | Drop | Identifier |
 | `ListingNumber` | Drop | Identifier |
-| `ListingCreationDate` | Drop | Date; only used to compute `CreditHistoryYears` |
+| `ListingCreationDate` | Keep | Needed to compute the length of the credit history |
 | `CreditGrade` | Drop | 100% missing in the new period |
 | `Term` | Keep | Basic loan feature |
-| `LoanStatus` | Keep | Converted to `IsDefault`, the classification target |
+| `LoanStatus` | Keep | Final result of the loan; used to build the default label |
 | `ClosedDate` | Drop | Leakage: known only after the loan ends |
 | `BorrowerAPR` | Drop | Redundant: correlation of 0.98 with `BorrowerRate` |
 | `BorrowerRate` | Keep | Basic loan feature |
@@ -70,7 +70,7 @@ Percentages and correlations are computed on the 10,074 selected loans.
 | `DateCreditPulled` | Drop | Date |
 | `CreditScoreRangeLower` | Keep | Main measure of credit quality |
 | `CreditScoreRangeUpper` | Drop | Redundant: correlation of 1.00 with `CreditScoreRangeLower` |
-| `FirstRecordedCreditLine` | Keep | Converted to `CreditHistoryYears` |
+| `FirstRecordedCreditLine` | Keep | Needed to compute the length of the credit history |
 | `CurrentCreditLines` | Drop | Redundant: correlation of 0.96 with `OpenCreditLines` |
 | `OpenCreditLines` | Keep | Number of active credit lines |
 | `TotalCreditLinespast7years` | Drop | Redundant: correlation of 0.94 with `TotalTrades` |
