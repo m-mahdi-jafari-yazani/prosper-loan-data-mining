@@ -18,8 +18,8 @@ It creates the virtual environment, installs the dependencies, downloads the raw
 
 | Notebook | Purpose |
 | -------- | ------- |
-| `01_eda.ipynb` | Explore the selected loans |
-| `02_preparation.ipynb` | Prepare and split the final dataset |
+| `01_data_understanding_and_eda.ipynb` | Explore the selected loans |
+| `02_data_preparation.ipynb` | Prepare and split the final dataset |
 
 ## Authors
 

@@ -1,6 +1,6 @@
 # Processed Data Dictionary
 
-This file describes the final dataset used in the analysis. It is built by `notebooks/02_preparation.ipynb` from the loans selected in `data_selection.md`.
+This file describes the final dataset used in the analysis. It is built by `notebooks/02_data_preparation.ipynb` from the loans selected in `data_selection.md`.
 
 - **File:** `data/processed/prosper_loans.csv`
 - **Size:** 10,074 rows and 26 columns
