@@ -1,11 +1,11 @@
-"""Run the project setup steps in order."""
+"""Run all project steps in order."""
 
 import subprocess
 import sys
 
 from scripts.setup_environment import ROOT, VENV_PYTHON, setup_environment
 
-SCRIPTS = ["download_data.py", "build_dataset.py"]
+SCRIPTS = ["download_data.py", "build_dataset.py", "run_notebooks.py"]
 
 
 def main():
