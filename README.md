@@ -12,9 +12,7 @@ python3.12 run.py
 
 On Windows, use `py -3.12 run.py`.
 
-It creates the virtual environment, installs the dependencies, downloads the raw dataset to `data/raw/`, and saves the selected loans to `data/interim/`.
-
-Then run `notebooks/02_preparation.ipynb` once to create the final dataset in `data/processed/`. The modeling notebooks need these files.
+It creates the virtual environment, installs the dependencies, downloads the raw dataset, selects the loans, and runs all notebooks in order. The data files are saved in `data/`.
 
 ## Notebooks
 
