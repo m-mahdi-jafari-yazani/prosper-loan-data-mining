@@ -12,11 +12,15 @@ def main():
     setup_environment()
 
     for script in SCRIPTS:
-        result = subprocess.run([VENV_PYTHON, ROOT / "scripts" / script])
+        result = subprocess.run(
+            [VENV_PYTHON, ROOT / "scripts" / script],
+            stderr=subprocess.PIPE,
+            text=True,
+        )
         if result.returncode != 0:
-            sys.exit(f"Error: {script} failed.")
+            sys.exit(result.stderr)
 
-    print("Project is ready.")
+    print("\nProject is ready.")
 
 
 if __name__ == "__main__":

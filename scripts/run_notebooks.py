@@ -3,6 +3,7 @@
 The notebooks themselves are not changed.
 """
 
+import subprocess
 from pathlib import Path
 
 import nbformat
@@ -20,7 +21,7 @@ def run_notebook(path):
         timeout=None,
         resources={"metadata": {"path": str(NOTEBOOK_DIR)}},
     )
-    client.execute()
+    client.execute(stderr=subprocess.DEVNULL)
 
 
 def main():
@@ -29,8 +30,11 @@ def main():
         try:
             run_notebook(path)
         except CellExecutionError as error:
-            raise SystemExit(f"Error: {path.name} failed.\n{error}")
-    print("All notebooks are done.")
+            raise SystemExit(
+                f"  Error: {error.ename} {error.evalue}\n"
+                "  Open the notebook and run it to see the details."
+            )
+        print("  Done.")
 
 
 if __name__ == "__main__":

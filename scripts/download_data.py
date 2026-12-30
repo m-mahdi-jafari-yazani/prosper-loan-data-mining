@@ -1,6 +1,8 @@
 """Download the Prosper loan dataset into data/raw/ and verify its hash."""
 
+import contextlib
 import hashlib
+import io
 import shutil
 from pathlib import Path
 
@@ -22,10 +24,11 @@ def is_valid(path):
 
 def download(force):
     try:
-        folder = kagglehub.dataset_download(DATASET, force_download=force)
+        with contextlib.redirect_stdout(io.StringIO()):
+            folder = kagglehub.dataset_download(DATASET, force_download=force)
     except OSError as error:
         raise SystemExit(
-            f"Error: could not download the dataset.\n{error}\n\n"
+            f"  Error: could not download the dataset.\n{error}\n\n"
             "Check your network connection and run the script again, or "
             f"download the dataset from\n{DATASET_URL}\n"
             f"and place the CSV file at\n{DATA_FILE}"
@@ -34,21 +37,24 @@ def download(force):
 
 
 def main():
+    print("Downloading dataset...", flush=True)
     if is_valid(DATA_FILE):
-        print("Dataset is ready.")
+        print("  Already downloaded.")
         return
-    if DATA_FILE.exists():
-        print("Dataset is corrupted, replacing it.")
+    is_corrupted = DATA_FILE.exists()
 
     source = download(force=False)
     if not is_valid(source):
         source = download(force=True)
     if not is_valid(source):
-        raise SystemExit("Error: the downloaded file has an unexpected hash.")
+        raise SystemExit("  Error: the downloaded file has an unexpected hash.")
 
     DATA_FILE.parent.mkdir(parents=True, exist_ok=True)
     shutil.copy2(source, DATA_FILE)
-    print(f"Dataset saved to {DATA_FILE}")
+    if is_corrupted:
+        print("  The old file was corrupted and has been replaced.")
+    else:
+        print("  Done.")
 
 
 if __name__ == "__main__":

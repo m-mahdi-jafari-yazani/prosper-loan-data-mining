@@ -44,13 +44,8 @@ COLUMNS = [
 
 
 def select_rows(df):
-    print(f"Raw rows: {len(df)}")
-
     df = df[df["ProsperRating (numeric)"].notna()]
-    print(f"After keeping the new period: {len(df)}")
-
     df = df[df["LoanStatus"].isin(FINISHED_STATUSES)]
-    print(f"After keeping finished loans: {len(df)}")
 
     start_dates = pd.to_datetime(df["LoanOriginationDate"], format="mixed")
     end_dates = pd.Series(
@@ -60,24 +55,23 @@ def select_rows(df):
         ],
         index=df.index,
     )
-    df = df[end_dates <= CUTOFF_DATE]
-    print(f"After keeping loans with a full term: {len(df)}")
-    return df
+    return df[end_dates <= CUTOFF_DATE]
 
 
 def main():
+    print("Selecting loans...", flush=True)
     raw = pd.read_csv(RAW_FILE, low_memory=False)
     selected = select_rows(raw)
     if selected["ListingKey"].duplicated().any():
-        raise SystemExit("Error: the selected loans contain duplicates.")
+        raise SystemExit("  Error: the selected loans contain duplicates.")
 
     selected = selected[COLUMNS]
     if selected.shape != EXPECTED_SHAPE:
-        raise SystemExit(f"Error: unexpected dataset shape {selected.shape}.")
+        raise SystemExit(f"  Error: unexpected dataset shape {selected.shape}.")
 
     OUTPUT_FILE.parent.mkdir(parents=True, exist_ok=True)
     selected.to_csv(OUTPUT_FILE, index=False)
-    print(f"Selected data {selected.shape} saved to {OUTPUT_FILE}")
+    print("  Done.")
 
 
 if __name__ == "__main__":
