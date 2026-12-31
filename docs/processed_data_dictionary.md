@@ -48,8 +48,3 @@ This file describes the final dataset used in the analysis. It is built by `note
 | `ListingCategory` | Renamed from `ListingCategory (numeric)`; codes are replaced with names |
 | `ProsperRating` | Renamed from `ProsperRating (numeric)` |
 | `TotalProsperLoans` | Missing values are replaced with 0, because they mean no earlier loans |
-
-## Notes
-
-- `DebtToIncomeRatio` is missing for 1,132 loans, and 1,129 of them have unverifiable income. These values are not missing at random.
-- Missing values and outliers are not changed here. They are handled in the notebook of each method.
