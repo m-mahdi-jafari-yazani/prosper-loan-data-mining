@@ -1,4 +1,4 @@
-# Data Selection
+# Interim Data
 
 This file explains which rows and columns `scripts/build_dataset.py` selects from the raw data. The script does not change any values.
 
