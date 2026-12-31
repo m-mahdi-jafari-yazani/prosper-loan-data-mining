@@ -34,8 +34,8 @@ This file describes the final dataset used in the analysis. It is built by `note
 | `StatedMonthlyIncome` | Monthly income stated by the borrower, in USD | 0.00 |
 | `TotalProsperLoans` | Number of earlier Prosper loans | 0.00 |
 | `LoanOriginalAmount` | Original loan amount, in USD | 0.00 |
-| `IsDefault` | 1 if the loan was charged off or defaulted, 0 if it was repaid | 0.00 |
 | `CreditHistoryYears` | Years between the first credit line and the listing | 0.00 |
+| `IsDefault` | 1 if the loan was charged off or defaulted, 0 if it was repaid | 0.00 |
 
 ## Key Points
 
