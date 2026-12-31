@@ -1,126 +1,104 @@
 # Data Selection
 
-This file explains which rows and columns were selected from the raw data and why. The rules are applied by `scripts/build_dataset.py`, which does not change any values. Column meanings are in `raw_data.md`.
+This file explains which rows and columns `scripts/build_dataset.py` selects from the raw data. The script does not change any values.
 
-**Result:** 10,074 loans and 27 columns, saved to `data/interim/selected_loans.csv`.
+- **Input:** `data/raw/prosperLoanData.csv` (113,937 rows and 81 columns)
+- **Output:** `data/interim/selected_loans.csv` (10,074 rows and 27 columns)
 
-## Row Selection
+## Rows
 
-| Step | Rule | Rows left |
-| ---: | ---- | --------: |
-| 0 | Raw data | 113,937 |
-| 1 | Keep loans that have a `ProsperRating` | 84,853 |
-| 2 | Keep loans with status `Completed`, `Chargedoff`, or `Defaulted` | 26,005 |
-| 3 | Keep loans whose full term ended by 2014-03-11 (`LoanOriginationDate` + `Term`) | 10,074 |
+The rules are applied in this order:
 
-**Why step 1?** Prosper changed its rating system in July 2009. Older loans use a different rating, and many of their values are missing. For example, the loan purpose is unknown for 58.3% of finished older loans, and about 26% have no `BankcardUtilization`.
+| Rule | Reason | Rows left |
+| ---- | ------ | --------: |
+| Keep loans with a `ProsperRating` | Older loans use a different rating system and have many unknown values | 84,853 |
+| Keep loans that are `Completed`, `Chargedoff`, or `Defaulted` | The result of the other loans is not known yet | 26,005 |
+| Keep loans whose full term ended by 2014-03-11 | Newer loans are only finished if they were repaid or defaulted early, so they do not represent all loans | 10,074 |
 
-**Why step 2?** The final result of open loans is unknown, so they cannot be labeled as default or non-default.
+## Columns
 
-**Why step 3?** The data ends in March 2014. Among recent loans, those that defaulted or were repaid early are already finished, while most healthy loans are still open. Keeping every finished loan would therefore overstate the default rate. For loans issued in 2012, the default rate is 32.2% among finished loans, but only 13.4% of all loans had defaulted by then. Keeping only loans whose full term has passed avoids most of this bias.
-
-**Duplicates:** the raw data has 871 repeated listing keys. None of them remain after the three steps, so no extra rule is needed.
-
-### Limitations
-
-- The dataset has no 60-month loans, so the results do not apply to them.
-- Most loans were issued between July 2009 and March 2011.
-- The classes are imbalanced: 1,530 loans (15.2%) defaulted.
-
-## Column Selection
-
-Of the 81 raw columns, 27 are kept and 54 are dropped. A column is dropped if it is:
-
-- **Identifier:** it only names a record.
-- **Leakage:** it is only known after the loan is issued.
-- **Low variation:** more than 90% of its values are the same.
-- **Mostly missing:** more than half of its values are missing.
-- **Redundant:** another column gives the same or very similar information.
-- **Too many categories:** it has dozens of categories.
-- **Date:** it describes time, not the borrower or the loan.
-
-Percentages and correlations are computed on the 10,074 selected loans.
+The script keeps 27 columns and drops 54. The numbers in the table are based on the 10,074 selected loans.
 
 | Column | Decision | Reason |
 | ------ | -------- | ------ |
-| `ListingKey` | Drop | Identifier |
-| `ListingNumber` | Drop | Identifier |
-| `ListingCreationDate` | Keep | Needed to compute the length of the credit history |
-| `CreditGrade` | Drop | 100% missing in the new period |
-| `Term` | Keep | Basic loan feature |
-| `LoanStatus` | Keep | Final result of the loan; used to build the default label |
-| `ClosedDate` | Drop | Leakage: known only after the loan ends |
-| `BorrowerAPR` | Drop | Redundant: correlation of 0.98 with `BorrowerRate` |
-| `BorrowerRate` | Keep | Basic loan feature |
-| `LenderYield` | Drop | Redundant: correlation of 1.00 with `BorrowerRate` |
-| `EstimatedEffectiveYield` | Drop | Redundant: calculated from the borrower rate |
-| `EstimatedLoss` | Drop | Redundant: correlation of 0.85 with `BorrowerRate` |
-| `EstimatedReturn` | Drop | Redundant: calculated from the two estimates above |
-| `ProsperRating (numeric)` | Keep | Overall risk level of the loan |
-| `ProsperRating (Alpha)` | Drop | Redundant: same as `ProsperRating (numeric)` |
-| `ProsperScore` | Keep | Risk score based on Prosper data |
-| `ListingCategory (numeric)` | Keep | Purpose of the loan |
-| `BorrowerState` | Drop | Too many categories (48) |
-| `Occupation` | Drop | Too many categories (67); 24% are `Other` |
-| `EmploymentStatus` | Keep | Employment situation |
-| `EmploymentStatusDuration` | Keep | Job stability |
-| `IsBorrowerHomeowner` | Keep | Financial situation |
-| `CurrentlyInGroup` | Drop | Low variation: 91.8% have the same value |
-| `GroupKey` | Drop | Identifier; 91.9% missing |
-| `DateCreditPulled` | Drop | Date |
-| `CreditScoreRangeLower` | Keep | Main measure of credit quality |
-| `CreditScoreRangeUpper` | Drop | Redundant: correlation of 1.00 with `CreditScoreRangeLower` |
-| `FirstRecordedCreditLine` | Keep | Needed to compute the length of the credit history |
-| `CurrentCreditLines` | Drop | Redundant: correlation of 0.96 with `OpenCreditLines` |
-| `OpenCreditLines` | Keep | Number of active credit lines |
-| `TotalCreditLinespast7years` | Drop | Redundant: correlation of 0.94 with `TotalTrades` |
-| `OpenRevolvingAccounts` | Drop | Redundant: correlation of 0.89 with `OpenCreditLines` |
-| `OpenRevolvingMonthlyPayment` | Drop | Redundant: correlation of 0.75 with `RevolvingCreditBalance` |
-| `InquiriesLast6Months` | Keep | Recent demand for credit |
-| `TotalInquiries` | Drop | Redundant: similar meaning to `InquiriesLast6Months` |
-| `CurrentDelinquencies` | Keep | Current payment problems |
-| `AmountDelinquent` | Drop | Redundant: similar meaning to `CurrentDelinquencies`; 88.6% are zero |
-| `DelinquenciesLast7Years` | Keep | Past payment problems |
-| `PublicRecordsLast10Years` | Keep | Serious past problems, such as bankruptcy |
-| `PublicRecordsLast12Months` | Drop | Low variation: 99.0% have the same value |
-| `RevolvingCreditBalance` | Keep | Amount of revolving debt |
-| `BankcardUtilization` | Keep | Debt pressure |
-| `AvailableBankcardCredit` | Keep | Remaining credit capacity |
-| `TotalTrades` | Keep | Credit experience |
-| `TradesNeverDelinquent (percentage)` | Drop | Redundant: similar meaning to `DelinquenciesLast7Years` |
-| `TradesOpenedLast6Months` | Keep | Recent credit activity |
-| `DebtToIncomeRatio` | Keep | Ability to repay |
-| `IncomeRange` | Drop | Redundant: can be built from `StatedMonthlyIncome` |
-| `IncomeVerifiable` | Keep | Reliability of the stated income |
-| `StatedMonthlyIncome` | Keep | Borrower income |
-| `LoanKey` | Drop | Identifier |
-| `TotalProsperLoans` | Keep | Earlier experience with Prosper |
-| `TotalProsperPaymentsBilled` | Drop | Mostly missing (66%) |
-| `OnTimeProsperPayments` | Drop | Mostly missing (66%) |
-| `ProsperPaymentsLessThanOneMonthLate` | Drop | Mostly missing (66%) |
-| `ProsperPaymentsOneMonthPlusLate` | Drop | Mostly missing (66%) |
-| `ProsperPrincipalBorrowed` | Drop | Mostly missing (66%) |
-| `ProsperPrincipalOutstanding` | Drop | Mostly missing (66%) |
-| `ScorexChangeAtTimeOfListing` | Drop | Mostly missing (66%) |
-| `LoanCurrentDaysDelinquent` | Drop | Leakage: known only after the loan is issued |
-| `LoanFirstDefaultedCycleNumber` | Drop | Leakage: filled almost only for defaulted loans |
-| `LoanMonthsSinceOrigination` | Drop | Depends on the date the data was exported |
-| `LoanNumber` | Drop | Identifier |
-| `LoanOriginalAmount` | Keep | Basic loan feature |
-| `LoanOriginationDate` | Drop | Date; only used to select rows |
-| `LoanOriginationQuarter` | Drop | Date |
-| `MemberKey` | Drop | Identifier |
-| `MonthlyLoanPayment` | Drop | Redundant: calculated from the amount, term, and rate |
-| `LP_CustomerPayments` | Drop | Leakage: known only after the loan is issued |
-| `LP_CustomerPrincipalPayments` | Drop | Leakage: known only after the loan is issued |
-| `LP_InterestandFees` | Drop | Leakage: known only after the loan is issued |
-| `LP_ServiceFees` | Drop | Leakage: known only after the loan is issued |
-| `LP_CollectionFees` | Drop | Leakage: known only after the loan is issued |
-| `LP_GrossPrincipalLoss` | Drop | Leakage: direct result of a default |
-| `LP_NetPrincipalLoss` | Drop | Leakage: direct result of a default |
-| `LP_NonPrincipalRecoverypayments` | Drop | Leakage: known only after a default |
-| `PercentFunded` | Drop | Low variation: 99.9% have the same value |
-| `Recommendations` | Drop | Low variation: 95.3% have the same value |
-| `InvestmentFromFriendsCount` | Drop | Low variation: 96.6% have the same value |
-| `InvestmentFromFriendsAmount` | Drop | Low variation: 96.6% have the same value |
-| `Investors` | Drop | Leakage: known only after the loan is funded |
+| `ListingKey` | Drop | Identifier with no information about the loan |
+| `ListingNumber` | Drop | Identifier with no information about the loan |
+| `ListingCreationDate` | Keep | Shows when the borrower applied, which is the reference date for the credit history |
+| `CreditGrade` | Drop | Empty for all selected loans, because it belongs to the old rating system |
+| `Term` | Keep | Main feature of the loan |
+| `LoanStatus` | Keep | Shows whether the loan was repaid |
+| `ClosedDate` | Drop | Only known after the loan ends |
+| `BorrowerAPR` | Drop | Almost the same as `BorrowerRate` (correlation 0.98) |
+| `BorrowerRate` | Keep | Main feature of the loan |
+| `LenderYield` | Drop | Same information as `BorrowerRate` (correlation 1.00) |
+| `EstimatedEffectiveYield` | Drop | Calculated by Prosper from the borrower rate |
+| `EstimatedLoss` | Drop | Prosper estimate that follows `BorrowerRate` closely (correlation 0.85) |
+| `EstimatedReturn` | Drop | Calculated from the two estimates above |
+| `ProsperRating (numeric)` | Keep | Summarizes the risk of the loan |
+| `ProsperRating (Alpha)` | Drop | Same as `ProsperRating (numeric)`, but written as letters |
+| `ProsperScore` | Keep | Risk score based on Prosper's own history |
+| `ListingCategory (numeric)` | Keep | Shows why the borrower needs the money |
+| `BorrowerState` | Drop | Has 48 different values, so many groups are small |
+| `Occupation` | Drop | Has 67 different values, and 24% of them are only `Other` |
+| `EmploymentStatus` | Keep | Shows the employment situation of the borrower |
+| `EmploymentStatusDuration` | Keep | Shows how stable the employment is |
+| `IsBorrowerHomeowner` | Keep | Shows part of the borrower's financial situation |
+| `CurrentlyInGroup` | Drop | Almost constant: 91.8% have the same value |
+| `GroupKey` | Drop | Identifier that is empty for 91.9% of the loans |
+| `DateCreditPulled` | Drop | Date of an administrative step, not a feature of the borrower |
+| `CreditScoreRangeLower` | Keep | Main measure of the borrower's credit quality |
+| `CreditScoreRangeUpper` | Drop | Same information as `CreditScoreRangeLower` (correlation 1.00) |
+| `FirstRecordedCreditLine` | Keep | Shows how long the borrower has used credit |
+| `CurrentCreditLines` | Drop | Almost the same as `OpenCreditLines` (correlation 0.96) |
+| `OpenCreditLines` | Keep | Shows how much credit the borrower is using now |
+| `TotalCreditLinespast7years` | Drop | Almost the same as `TotalTrades` (correlation 0.94) |
+| `OpenRevolvingAccounts` | Drop | Very close to `OpenCreditLines` (correlation 0.89) |
+| `OpenRevolvingMonthlyPayment` | Drop | Close to `RevolvingCreditBalance` (correlation 0.75) |
+| `InquiriesLast6Months` | Keep | Shows how often the borrower recently asked for credit |
+| `TotalInquiries` | Drop | Similar to `InquiriesLast6Months`, which is more recent |
+| `CurrentDelinquencies` | Keep | Shows current payment problems |
+| `AmountDelinquent` | Drop | Similar to `CurrentDelinquencies`, and 88.6% of the values are zero |
+| `DelinquenciesLast7Years` | Keep | Shows past payment problems |
+| `PublicRecordsLast10Years` | Keep | Shows serious past problems, such as bankruptcy |
+| `PublicRecordsLast12Months` | Drop | Almost constant: 99.0% have the same value |
+| `RevolvingCreditBalance` | Keep | Shows the size of the borrower's revolving debt |
+| `BankcardUtilization` | Keep | Shows how close the borrower is to the card limits |
+| `AvailableBankcardCredit` | Keep | Shows how much card credit is still available |
+| `TotalTrades` | Keep | Shows the borrower's overall experience with credit |
+| `TradesNeverDelinquent (percentage)` | Drop | Similar to `DelinquenciesLast7Years`, which also shows past payment problems |
+| `TradesOpenedLast6Months` | Keep | Shows whether the borrower recently opened new accounts |
+| `DebtToIncomeRatio` | Keep | Shows how much of the income is already used for debt |
+| `IncomeRange` | Drop | Less detailed version of `StatedMonthlyIncome` |
+| `IncomeVerifiable` | Keep | Shows whether the stated income can be proven |
+| `StatedMonthlyIncome` | Keep | Shows the borrower's ability to repay |
+| `LoanKey` | Drop | Identifier with no information about the loan |
+| `TotalProsperLoans` | Keep | Shows whether the borrower has used Prosper before |
+| `TotalProsperPaymentsBilled` | Drop | Empty for 66% of the loans, because these borrowers had no earlier loan |
+| `OnTimeProsperPayments` | Drop | Empty for 66% of the loans, because these borrowers had no earlier loan |
+| `ProsperPaymentsLessThanOneMonthLate` | Drop | Empty for 66% of the loans, because these borrowers had no earlier loan |
+| `ProsperPaymentsOneMonthPlusLate` | Drop | Empty for 66% of the loans, because these borrowers had no earlier loan |
+| `ProsperPrincipalBorrowed` | Drop | Empty for 66% of the loans, because these borrowers had no earlier loan |
+| `ProsperPrincipalOutstanding` | Drop | Empty for 66% of the loans, because these borrowers had no earlier loan |
+| `ScorexChangeAtTimeOfListing` | Drop | Empty for 66% of the loans; most of these borrowers had no earlier loan |
+| `LoanCurrentDaysDelinquent` | Drop | Only known after the loan is issued |
+| `LoanFirstDefaultedCycleNumber` | Drop | Only known after a default, so it reveals the result |
+| `LoanMonthsSinceOrigination` | Drop | Depends on when the data was collected, not on the loan |
+| `LoanNumber` | Drop | Identifier with no information about the loan |
+| `LoanOriginalAmount` | Keep | Main feature of the loan |
+| `LoanOriginationDate` | Drop | Only needed to select the rows |
+| `LoanOriginationQuarter` | Drop | Less detailed version of `LoanOriginationDate` |
+| `MemberKey` | Drop | Identifier with no information about the borrower |
+| `MonthlyLoanPayment` | Drop | Can be calculated from the amount, term, and rate |
+| `LP_CustomerPayments` | Drop | Only known after the borrower starts paying |
+| `LP_CustomerPrincipalPayments` | Drop | Only known after the borrower starts paying |
+| `LP_InterestandFees` | Drop | Only known after the borrower starts paying |
+| `LP_ServiceFees` | Drop | Only known after the borrower starts paying |
+| `LP_CollectionFees` | Drop | Only known after the borrower misses payments |
+| `LP_GrossPrincipalLoss` | Drop | Only known after a default, so it reveals the result |
+| `LP_NetPrincipalLoss` | Drop | Only known after a default, so it reveals the result |
+| `LP_NonPrincipalRecoverypayments` | Drop | Only known after a default, so it reveals the result |
+| `PercentFunded` | Drop | Almost constant: 99.9% have the same value |
+| `Recommendations` | Drop | Almost constant: 95.3% have the same value |
+| `InvestmentFromFriendsCount` | Drop | Almost constant: 96.6% have the same value |
+| `InvestmentFromFriendsAmount` | Drop | Almost constant: 96.6% have the same value |
+| `Investors` | Drop | Only known after the loan is funded |
