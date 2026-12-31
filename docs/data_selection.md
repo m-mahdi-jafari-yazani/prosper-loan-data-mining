@@ -1,6 +1,6 @@
 # Data Selection
 
-This file explains which rows and columns were selected from the raw data and why. The rules are applied by `scripts/build_dataset.py`, which does not change any values. Column meanings are in `raw_data_dictionary.md`.
+This file explains which rows and columns were selected from the raw data and why. The rules are applied by `scripts/build_dataset.py`, which does not change any values. Column meanings are in `raw_data.md`.
 
 **Result:** 10,074 loans and 27 columns, saved to `data/interim/selected_loans.csv`.
 

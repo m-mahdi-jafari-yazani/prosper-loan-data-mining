@@ -1,4 +1,4 @@
-# Raw Data Dictionary
+# Raw Data
 
 This file describes the raw [Prosper Loan Data](https://www.kaggle.com/datasets/henryokam/prosper-loan-data) dataset.
 
@@ -7,8 +7,6 @@ This file describes the raw [Prosper Loan Data](https://www.kaggle.com/datasets/
 - **Unit of observation:** one loan listing on Prosper, a US peer-to-peer lending platform
 
 ## Columns
-
-Columns are listed in their original order. Credit history values were recorded when the credit profile was pulled, and values about earlier Prosper loans were recorded when the listing was created.
 
 | Column | Description | Missing (%) |
 | ------ | ----------- | ----------: |
@@ -93,3 +91,11 @@ Columns are listed in their original order. Credit history values were recorded 
 | `InvestmentFromFriendsCount` | Number of friends who invested in the loan | 0.00 |
 | `InvestmentFromFriendsAmount` | Total amount invested by friends, in USD | 0.00 |
 | `Investors` | Number of investors who funded the loan | 0.00 |
+
+## Key Points
+
+- On Prosper, people borrow money directly from other investors instead of a bank.
+- Each row is a loan, not a person.
+- The listings were created between November 2005 and March 2014.
+- Loan amounts are between $1,000 and $35,000, and loan terms are 12, 36, or 60 months.
+- In practice, this dataset is like two separate datasets. No listings were created between November 2008 and March 2009, and the rating system changed in July 2009: older loans (26%) have a `CreditGrade`, while newer loans (74%) have a `ProsperRating` and a `ProsperScore`.
