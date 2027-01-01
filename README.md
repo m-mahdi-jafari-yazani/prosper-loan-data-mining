@@ -20,6 +20,12 @@ It creates the virtual environment, installs the dependencies, downloads the raw
 | -------- | ------- |
 | `01_data_understanding_and_eda.ipynb` | Explore the selected loans |
 | `02_data_preparation.ipynb` | Prepare and split the final dataset |
+| `03_association_rules.ipynb` | Find features that often appear together |
+| `04_classification.ipynb` | Predict whether a loan will default |
+| `05_regression.ipynb` | Predict a numeric value |
+| `06_clustering.ipynb` | Group similar loans |
+
+Notebooks 3 to 6 do not depend on each other.
 
 ## Authors
 
